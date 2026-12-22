@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sandra's Migraine Diary</title>
+<meta name="theme-color" content="#0d1611">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark}
+body{margin:0;background:#0d1611;color:#c8d5cc;font:19px/1.5 system-ui,sans-serif}
+main{max-width:440px;margin:auto;padding:20px 20px 100px}
+h1{font-size:1rem;font-weight:500;color:#7f9a88;text-align:center;margin:0 0 16px}
+h2{font-size:2.4rem;font-weight:600;text-align:center;margin:0 0 16px}
+button{font:inherit;border:0;background:#182a1f;color:#c8d5cc;border-radius:16px;padding:14px 18px;cursor:pointer;display:inline-block}
+button.big{display:block;width:220px;height:220px;border-radius:50%;margin:40px auto;background:#2f5c40;color:#e6efe8;font-size:1.5rem;font-weight:600;padding:24px}
+button.end{width:100%;background:#b9994a;color:#16130a;font-weight:600;padding:18px;margin:0}
+.end span{display:block;font-size:.85rem;font-weight:400}
+.card{background:#132018;border-radius:16px;margin-bottom:10px;padding:16px}
+.card h3{font:inherit;margin:0 0 12px}
+details{background:#132018;border-radius:16px;margin-bottom:10px;padding:0 16px}
+summary{padding:16px 0;cursor:pointer}
+input,textarea{font:inherit;width:100%;padding:12px;border:1px solid #2c4636;border-radius:12px;background:#0d1611;color:inherit}
+textarea{resize:none;display:block}
+.chips,.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chips button[aria-pressed=true]{background:#2f5c40}
+#startText{display:block}
+/* the invisible date field sits on top of the words, so one tap lands on it */
+.pick{position:relative;display:inline-block;margin-top:8px;padding:6px 0;font-size:.85rem;color:#9dbba7;text-decoration:underline}
+.pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;border:0;cursor:pointer}
+.love{text-align:center;color:#d8c98f}
+.small{font-size:.85rem;color:#7f9a88;text-align:center}
+.warn{background:#3a3014;color:#eadca8;border-radius:16px;padding:14px}
+.entry{border-top:1px solid #22362a;padding:14px 0}
+.entry button{font-size:.8rem;padding:6px 12px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#0d1611;border-top:1px solid #1d3024}
+nav button{flex:1;background:none;border-radius:0;padding:18px;color:#6f8777}
+nav button[aria-current=page]{color:#e6efe8;font-weight:600}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+#cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:.95rem}
+#cal span{padding:9px 0;border-radius:10px}
+#cal .hit{background:#2f5c40;color:#fff}
+#cal .today{outline:2px solid #b9994a}
+[hidden]{display:none!important}
+#party{position:fixed;inset:0;background:#0d1611;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;overflow:hidden;z-index:2}
+#green{position:relative;width:260px;height:90px;font-size:3rem}
+#flag{position:absolute;right:10px;bottom:14px}
+#hole{position:absolute;right:28px;bottom:8px;width:44px;height:14px;background:#000;border-radius:50%}
+#ball{position:absolute;left:0;bottom:12px;width:22px;height:22px;border-radius:50%;background:#dfe8e1;animation:putt 2.2s cubic-bezier(.2,.6,.3,1) forwards}
+@keyframes putt{0%{left:0}80%{left:208px;transform:none}100%{left:208px;transform:translateY(12px) scale(0)}}
+.fall{position:absolute;top:-40px;opacity:.7;animation:fall 5s linear forwards}
+@keyframes fall{to{transform:translateY(110vh)}}
+@media (prefers-reduced-motion:reduce){.fall{display:none}#ball{animation:none}}
+#ask{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:24px;z-index:3;text-align:center}
+#ask>div{background:#182a1f;border-radius:20px;padding:20px;width:100%;max-width:340px}
+#ask .row{justify-content:center}
+#ask button{background:#2f5c40}
+.key{display:flex;justify-content:center;gap:22px}
+.key i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-1px;margin-right:4px}
+.key .hit{background:#2f5c40}
+.key .today{border:2px solid #b9994a}
+button.med{display:block;width:100%;margin:0 0 4px;padding:18px}
+#medBox{margin-bottom:10px}
+#medBox p{margin:4px 0}
+#cal .day{cursor:pointer;min-height:52px;padding:4px 0;line-height:1.3}
+#cal .day small{display:block;font-size:.7rem;min-height:1.3em}
+.key i.meddot{width:8px;height:8px;border-radius:50%;background:#fff;vertical-align:1px}
+#cal .picked{box-shadow:inset 0 0 0 2px #e6efe8}
+.key{flex-wrap:wrap;gap:6px 16px}
+.med-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
+.med-row .pick{margin:0}
+.med-row button{font-size:.8rem;padding:6px 12px}
+#cal .day{position:relative}
+#cal .dot::after{content:"";position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:#fff}
+.head{display:flex;justify-content:center;align-items:center;gap:18px;margin-bottom:16px}
+.head h2{margin:0;white-space:nowrap}
+.head .start{font-size:.85rem;color:#9fb5a7}
+.head #startText{display:block;color:#c8d5cc}
+.head .pick{margin-top:0;padding:4px 0}
+.taken{display:block}
+.taken .pick{margin:0 0 0 10px;font-size:inherit}
+.taken button{background:none;padding:6px 10px;font-size:inherit;color:#9dbba7;text-decoration:underline}
+#medBox #medToday{margin:4px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>⛳ Sandra's Migraine Diary</h1>
+<div id="home">
+  <section id="idle"><button class="big" id="start">I have a migraine</button>
+    <div id="medBox"><button class="med" id="med">💊 I just took medication</button><div class="small" id="medToday"></div></div>
+  </section>
+  <section id="active" hidden>
+    <div class="head"><h2 id="day"></h2><div class="start"><span>Started <span id="startText"></span></span><div class="pick"><span aria-hidden="true">Change time</span><input type="datetime-local" id="startAt" aria-label="Change time"></div></div></div>
+    <p class="warn" id="warn" hidden>More than 3 days now. Please ring your doctor today.</p>
+    <div class="card"><h3>Possible triggers</h3>
+      <textarea id="own" rows="2" aria-label="Possible trigger" placeholder="Hot room? Lack of fresh air? Something else?" maxlength="100"></textarea>
+      <div class="row"><button id="add">Save</button></div>
+      <div class="chips" id="chips"></div>
+    </div>
+    <p class="love">Send a 💛 to Jo and Karen for some extra love</p>
+    <button class="end" id="end">Grand Nora 🤗<span>Migraine's gone</span></button>
+  </section>
+</div>
+<div id="history" hidden>
+  <div class="nav"><button id="prev" aria-label="Previous month">‹</button><strong id="month"></strong><button id="next" aria-label="Next month">›</button></div>
+  <div id="cal"></div>
+  <p class="small key"><span><i class="hit"></i> Migraine</span><span><i class="meddot"></i> Medication</span><span><i class="today"></i> Today</span></p>
+  <p class="small key"><span>🌑 New</span><span>🌓 First quarter</span><span>🌕 Full</span><span>🌗 Last quarter</span></p>
+  <p class="small">Tap a day to see more.</p>
+  <div class="card" id="dayBox" hidden></div>
+  <p class="small" id="stats"></p>
+  <div id="list"></div>
+</div>
+<div id="patterns" hidden></div>
+</main>
+<nav><button id="tabHome" aria-current="page">Today</button><button id="tabHistory">Scorecard</button><button id="tabPatterns">Patterns</button></nav>
+<div id="party" hidden role="dialog">
+  <div id="green"><div id="hole"></div><div id="flag">⛳</div><div id="ball"></div></div>
+  <h2 style="font-size:2rem" id="partyTitle"></h2>
+  <p id="partyText"></p>
+  <button id="close">Lovely</button>
+</div>
+<div id="ask" hidden role="dialog"><div><p id="askText"></p><div class="row"><button id="askNo">No</button><button id="askYes">Yes</button></div></div></div>
+<script>
+const KEY='sandraDiary', $=id=>document.getElementById(id);
+let data={list:[],own:[],meds:[]};
+try{data=JSON.parse(localStorage.getItem(KEY))||data}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){ask('Could not save on this phone.')}render()}
+// in-app confirmation: some viewers silently block confirm()
+function ask(text,yes){$('askText').textContent=text;$('ask').hidden=false;$('askNo').hidden=!yes;$('askYes').textContent=yes?'Yes':'OK';
+  $('askNo').onclick=()=>$('ask').hidden=true;$('askYes').onclick=()=>{$('ask').hidden=true;if(yes)yes()}}
+data.meds=data.meds||[];
+const current=()=>data.list.find(m=>!m.end);
+const local=t=>new Date(t-new Date(t).getTimezoneOffset()*60000).toISOString().slice(0,16);
+const nice=t=>new Date(t).toLocaleDateString('en-IE',{weekday:'short',day:'numeric',month:'short'});
+// calendar days touched, counting the first and last
+function days(a,b){const d=t=>{const x=new Date(t);return Date.UTC(x.getFullYear(),x.getMonth(),x.getDate())};return Math.round((d(b)-d(a))/864e5)+1}
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+let shift=0;
+// [minutes since 1970 (UTC), phase] for 2026-2028
+const MOONS=[[29457242,2],[29467668,3],[29479431,0],[29490047,1],[29499729,2],[29510683,3],[29522161,0],[29532267,1],[29542297,2],[29553698,3],[29564723,0],[29574437,1],[29584931,2],[29596611,3],[29607111,0],[29616631,1],[29627603,2],[29639350,3],[29649360,0],[29658910,1],[29670285,2],[29681880,3],[29691534,0],[29701315,1],[29712956,2],[29724208,3],[29733703,0],[29743865,1],[29755595,2],[29766381,3],[29775936,0],[29786566,1],[29798178,2],[29808471,3],[29818286,0],[29829403,1],[29840688,2],[29850564,3],[29860790,0],[29872332,1],[29883131,2],[29892748,3],[29903462,0],[29915267,1],[29925533,2],[29935088,3],[29946291,0],[29958102,1],[29967928,2],[29977619,3],[29989224,0],[30000754,1],[30010337,2],[30020335,3],[30032156,0],[30043198,1],[30052763,2],[30063196,3],[30074969,0],[30085465,1],[30095203,2],[30106133,3],[30117591,0],[30127616,1],[30137667,2],[30149057,3],[30160018,0],[30169723,1],[30180178,2],[30191877,3],[30202300,0],[30211856,1],[30222764,2],[30234534,3],[30244501,0],[30254078,1],[30265424,2],[30277014,3],[30286685,0],[30296454,1],[30308128,2],[30319347,3],[30328901,0],[30339031,1],[30350823,2],[30361580,3],[30371195,0],[30381827,1],[30393466,2],[30403769,3],[30413616,0],[30424799,1],[30436045,2],[30445968,3],[30456204,0],[30467842,1],[30478568,2],[30488230,3],[30498972,0],[30510820,1],[30521042,2],[30530605,3],[30541872,0],[30553630,1],[30563463,2],[30573127,3],[30584797,0],[30596222,1],[30605825,2],[30615802,3],[30627631,0],[30638595,1],[30648146,2],[30658596,3],[30670306,0],[30680785,1],[30690468,2],[30701443,3],[30712816,0],[30722856,1],[30732848,2],[30744267,3],[30755187,0],[30764890,1],[30775330,2],[30787016,3],[30797461,0],[30806980,1],[30817929,2],[30829665,3],[30839683,0],[30849215,1],[30860627,2],[30872205,3],[30881903,0],[30891669,1],[30903384,2],[30914636,3],[30924176,0],[30934373,1],[30946157,2],[30956965,3],[30966557,0],[30977294,1],[30988900,2],[30999218,3],[31009086,0],[31020344,1],[31031568,2]];
+const PHASE=[['🌑','New moon'],['🌓','First quarter'],['🌕','Full moon'],['🌗','Last quarter']];
+const same=(a,b)=>new Date(a).toDateString()===new Date(b).toDateString();
+const clock=t=>new Date(t).toLocaleTimeString('en-IE',{hour:'2-digit',minute:'2-digit'});
+const moonOn=d=>{const m=MOONS.find(x=>same(x[0]*6e4,d));return m?PHASE[m[1]]:null};
+const covers=(m,day)=>day>=new Date(m.start).setHours(0,0,0,0)&&day<=new Date(m.end||Date.now()).setHours(0,0,0,0);
+const medsOn=d=>data.meds.filter(t=>same(t,d)).sort((a,b)=>a-b);
+let picked=null;
+function picker(label,value,max,done){
+  const w=document.createElement('div');w.className='pick';w.textContent=label;
+  const i=document.createElement('input');i.type='datetime-local';i.value=local(value);i.max=local(max);i.setAttribute('aria-label',label);
+  i.onclick=()=>{try{i.showPicker()}catch(e){}};
+  i.onchange=()=>{const t=new Date(i.value).getTime();if(t&&t<=Date.now())done(t)};
+  w.append(i);return w}
+function dayBox(){
+  const box=$('dayBox');box.hidden=picked===null;if(picked===null)return;
+  const line=t=>{const p=document.createElement('div');p.textContent=t;return p};
+  const moon=moonOn(picked), meds=medsOn(picked);
+  const title=document.createElement('strong');title.textContent=nice(picked);
+  const hit=data.list.some(m=>covers(m,picked));
+  box.hidden=!hit&&!meds.length&&!moon;
+  box.replaceChildren(title);
+  if(hit)box.append(line('Migraine day'));
+  if(moon)box.append(line(moon.join(' ')));
+  meds.forEach(t=>{
+    const r=document.createElement('div');r.className='med-row';
+    const x=document.createElement('button');x.textContent='Delete';
+    x.onclick=()=>ask('Delete this medication time?',()=>{data.meds.splice(data.meds.indexOf(t),1);save()});
+    r.append(line('💊 '+clock(t)),picker('Change time',t,Date.now(),n=>{data.meds[data.meds.indexOf(t)]=n;picked=new Date(n).setHours(0,0,0,0);save()}),x);
+    box.append(r)});
+}
+function calendar(){
+  const t=new Date(), first=new Date(t.getFullYear(),t.getMonth()+shift,1);
+  $('month').textContent=first.toLocaleDateString('en-IE',{month:'long',year:'numeric'});
+  $('next').disabled=shift>=0;
+  const cell=(text,cls)=>{const e=document.createElement('span');e.textContent=text;e.className=cls||'';return e};
+  const cells=['M','T','W','T','F','S','S'].map(d=>cell(d,'small'));
+  for(let i=(first.getDay()+6)%7;i>0;i--)cells.push(cell(''));
+  for(let d=new Date(first);d.getMonth()===first.getMonth();d.setDate(d.getDate()+1)){
+    const day=new Date(d).setHours(0,0,0,0);
+    const hit=data.list.some(m=>covers(m,day)), med=medsOn(day).length, moon=moonOn(day);
+    const c=cell(d.getDate(),'day'+(hit?' hit':'')+(same(d,t)?' today':'')+(day===picked?' picked':''));
+    const sub=document.createElement('small');sub.textContent=moon?moon[0]:'';
+    if(med)c.classList.add('dot');c.append(sub);
+    c.setAttribute('role','button');c.tabIndex=0;
+    c.setAttribute('aria-label',nice(day)+(hit?', migraine':'')+(med?', medication':'')+(moon?', '+moon[1]:''));
+    c.onclick=()=>{picked=picked===day?null:day;calendar()};
+    cells.push(c);
+  }
+  $('cal').replaceChildren(...cells);
+  dayBox();
+}
+// Looks at many things and reports only what stands out
+function findPatterns(ms,meds){
+  const DAY=864e5, found=[], done=ms.filter(m=>m.end), n=ms.length;
+  const noon=t=>new Date(t).setHours(12,0,0,0);
+  const len=m=>days(m.start,m.end), mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+  const round=x=>+x.toFixed(1);
+  // chance of at least k hits out of n by luck; strict cut-off because many things are tried
+  const luck=(k,q)=>{let sum=0;for(let i=k;i<=n;i++){let c=1;for(let j=1;j<=i;j++)c*=(n-i+j)/j;sum+=c*q**i*(1-q)**(n-i)}return sum};
+  const cluster=(test,q,text)=>{const k=ms.filter(test).length;if(n>=6&&k>=4&&luck(k,q)<0.01)found.push(text(k+' of '+n+' migraines'))};
+  [[0,'a new moon'],[1,'a first quarter moon'],[2,'a full moon'],[3,'a last quarter moon']].forEach(([ph,name])=>{
+    const dates=MOONS.filter(x=>x[1]===ph).map(x=>noon(x[0]*6e4));
+    cluster(m=>dates.some(d=>Math.abs(d-noon(m.start))<=2.1*DAY),5/29.53,c=>c+' started within 2 days of '+name+'.')});
+  ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].forEach((name,i)=>
+    cluster(m=>new Date(m.start).getDay()===i,1/7,c=>c+' started on a '+name+'.'));
+  cluster(m=>[0,6].includes(new Date(m.start).getDay()),2/7,c=>c+' started at the weekend.');
+  [[5,12,'in the morning'],[12,17,'in the afternoon'],[17,22,'in the evening'],[22,29,'during the night']].forEach(([a,b,name])=>
+    cluster(m=>{const h=new Date(m.start).getHours();return (h>=a&&h<b)||h+24<b},(b-a)/24,c=>c+' started '+name+'.'));
+  // evenly spaced migraines could point to a cycle
+  const starts=ms.map(m=>noon(m.start)).sort((a,b)=>a-b), gaps=starts.slice(1).map((t,i)=>(t-starts[i])/DAY);
+  if(gaps.length>=5){const g=mean(gaps);if(Math.sqrt(mean(gaps.map(x=>(x-g)**2)))<g*0.2)found.push('Migraines have been coming about every '+Math.round(g)+' days.')}
+  // differences in how long they last
+  const compare=(test,text)=>{const a=done.filter(test).map(len), b=done.filter(m=>!test(m)).map(len);
+    if(a.length>=4&&b.length>=4&&Math.abs(mean(a)-mean(b))>=1)found.push(text(round(mean(a)),round(mean(b))))};
+  compare(m=>meds.some(t=>t>=m.start-DAY/4&&t<=m.start+DAY/4),(a,b)=>'With medication near the start, migraines lasted '+a+' days on average, against '+b+' without.');
+  [...new Set(ms.flatMap(m=>m.triggers))].forEach(t=>{
+    const k=ms.filter(m=>m.triggers.includes(t)).length;
+    if(k>=3)found.push('"'+t+'" has been noted '+k+' times.');
+    compare(m=>m.triggers.includes(t),(a,b)=>'With "'+t+'" noted, migraines lasted '+a+' days on average, against '+b+' without.')});
+  if(done.length>=10){const order=[...done].sort((a,b)=>a.start-b.start), half=order.length>>1;
+    const a=mean(order.slice(0,half).map(len)), b=mean(order.slice(-half).map(len));
+    if(Math.abs(a-b)>=1)found.push('Recent migraines have been '+(b<a?'shorter':'longer')+': '+round(b)+' days, against '+round(a)+' earlier.')}
+  // medication taken while no migraine was logged, one per day
+  const early={};
+  [...meds].sort((a,b)=>a-b).filter(t=>!ms.some(m=>t>=m.start&&t<=(m.end||Date.now()))).forEach(t=>early[new Date(t).toDateString()]??=t);
+  let none=0,came=0;
+  Object.values(early).forEach(t=>{if(ms.some(m=>m.start>t&&m.start-t<=DAY))came++;else if(Date.now()-t>DAY)none++});
+  if(none+came>=5)found.push('After medication taken early, no migraine followed '+none+' times and one still came '+came+' times.');
+  return found;
+}
+function patterns(){
+  const found=findPatterns(data.list,data.meds);
+  const note=document.createElement('p');note.className='small';
+  note.textContent=found.length?'These are hints, not proof. Worth showing your doctor.':'Nothing stands out yet.';
+  $('patterns').replaceChildren(note,...found.map(text=>{const d=document.createElement('div');d.className='card';d.textContent=text;return d}));
+}
+function render(){
+  patterns();
+  calendar();
+  const c=current();
+  $('idle').hidden=!!c;$('active').hidden=!c;
+  const taken=medsOn(Date.now());
+  $('medToday').replaceChildren(...taken.map(t=>{
+    const row=document.createElement('span');row.className='taken';row.textContent='Taken today at '+clock(t);
+    const x=document.createElement('button');x.textContent='Delete';x.setAttribute('aria-label','Delete medication at '+clock(t));
+    x.onclick=()=>ask('Delete the '+clock(t)+' medication?',()=>{data.meds.splice(data.meds.indexOf(t),1);save()});
+    row.append(picker('Change',t,Date.now(),v=>{data.meds[data.meds.indexOf(t)]=v;save()}),x);return row}));
+  if(c)$('active').insertBefore($('medBox'),document.querySelector('.love'));else $('idle').append($('medBox'));
+  if(c){
+    $('day').textContent='Day '+days(c.start,Date.now());
+    $('warn').hidden=Date.now()-c.start<72*36e5;
+    $('startText').textContent=nice(c.start)+', '+new Date(c.start).toLocaleTimeString('en-IE',{hour:'2-digit',minute:'2-digit'});
+    $('startAt').value=local(c.start);$('startAt').max=local(Date.now());
+    $('chips').replaceChildren(...[...new Set([...data.own,...c.triggers])].map(t=>{
+      const b=document.createElement('button');b.textContent=t;
+      const on=c.triggers.includes(t);b.textContent=t+(on?' ✓':'');b.setAttribute('aria-pressed',on);
+      b.onclick=()=>{c.triggers=on?c.triggers.filter(x=>x!==t):[...c.triggers,t];if(on&&!data.list.some(m=>m.triggers.includes(t)))data.own=data.own.filter(x=>x!==t);save()};
+      return b}));
+  }
+  const now=new Date(), month=new Set();
+  data.list.forEach(m=>{
+    for(let d=new Date(m.start),i=days(m.start,m.end||Date.now());i>0;i--,d.setDate(d.getDate()+1))
+      if(d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear())month.add(d.getDate());});
+  $('stats').textContent='This month: migraine days '+month.size+', medication days '+new Set(data.meds.filter(x=>new Date(x).getMonth()===now.getMonth()&&new Date(x).getFullYear()===now.getFullYear()).map(x=>new Date(x).getDate())).size;
+  $('list').replaceChildren(...[...data.list].sort((a,b)=>b.start-a.start).map(m=>{
+    const el=document.createElement('div');el.className='entry';
+    const h=document.createElement('strong');h.textContent=nice(m.start)+(m.end?' to '+nice(m.end)+' · '+plural(days(m.start,m.end),'day'):' · still going');
+    const p=document.createElement('div');p.textContent=m.triggers.join(', ')||'No triggers noted';
+    const x=document.createElement('button');x.textContent='Delete';
+    x.onclick=()=>ask('Delete this entry?',()=>{data.list=data.list.filter(y=>y!==m);data.own=data.own.filter(t=>data.list.some(y=>y.triggers.includes(t)));save()});
+    el.append(h,p);
+    if(m.end){
+      const w=document.createElement('div');w.className='pick';w.textContent='Change end date';
+      const i=document.createElement('input');i.type='datetime-local';i.value=local(m.end);i.min=local(m.start);i.max=local(Date.now());i.setAttribute('aria-label','Change end date');
+      i.onclick=()=>{try{i.showPicker()}catch(e){}};
+      i.onchange=()=>{const t=new Date(i.value).getTime();
+        if(t>=m.start&&t<=Date.now()){m.end=t;save()}else{i.value=local(m.end);ask('The end has to be after the start and not in the future.')}};
+      w.append(i);el.append(w,document.createElement('br'))}
+    el.append(x);return el}));
+}
+$('med').onclick=()=>ask('Log medication taken now?',()=>{data.meds.push(Date.now());save()});
+$('prev').onclick=()=>{picked=null;shift--;calendar()};
+$('next').onclick=()=>{picked=null;shift++;calendar()};
+const TABS=[['home','tabHome'],['history','tabHistory'],['patterns','tabPatterns']];
+TABS.forEach(([page,btn])=>$(btn).onclick=()=>TABS.forEach(([p,b])=>{$(p).hidden=p!==page;
+  if(b===btn)$(b).setAttribute('aria-current','page');else $(b).removeAttribute('aria-current')}));
+$('start').onclick=()=>{data.list.push({start:Date.now(),end:null,triggers:[]});save()};
+$('startAt').onclick=()=>{try{$('startAt').showPicker()}catch(e){}};
+$('startAt').onchange=e=>{const t=new Date(e.target.value).getTime();if(t&&t<=Date.now())current().start=t;save()};
+$('add').onclick=()=>{const v=$('own').value.trim();if(!v)return;if(!data.own.includes(v))data.own.push(v);const c=current();if(!c.triggers.includes(v))c.triggers.push(v);$('own').value='';save()};
+$('end').onclick=()=>ask('Has your migraine ended?',()=>{
+  const c=current();c.end=Date.now();save();
+  const wins=[
+    ['Vamos, Sandra!','A Sergio-sized fist pump for getting through it.'],
+    ['Sunk it, Sandra!','That one\'s done and dusted.'],
+    ['Ryder Cup roar!','Europe wins, and so do you.'],
+    ['Birdie!','The clouds have cleared and the fairway is yours.'],
+    ['Eagle for Sandra!','You\'re flying again.'],
+    ['Fore!','Watch out world, Sandra\'s back.'],
+    ['Tee time!','The day is yours again.'],
+    ['Fair play, Sandra!','You saw that one off.'],
+    ['Out of the rough!','Back on lovely short grass.'],
+    ['Out of the bunker!','Clean shot. No sand in your shoes.'],
+    ['Nineteenth hole!','Put your feet up, you\'ve earned it.'],
+    ['Albatross!','The rarest of birds, for a rare kind of woman.'],
+    ['Take a bow, Sandra!','The gallery is on its feet.'],
+    ['Sun\'s out, Sandra!','A grand day for it.'],
+    ['Nice and easy!','No need to rush. Enjoy feeling better.'],
+    ['Champion!','You played that one right to the end.'],
+    ['Clear skies!','Hello again, fresh air.'],
+    ['Olé, Sandra!','Sergio would be proud of that one.'],
+    ['Back swinging!','Welcome back to the good days.'],
+    ['What a finish!','Hard round, brilliant ending.']];
+  const w=wins[(data.list.filter(m=>m.end).length-1)%wins.length];
+  $('partyTitle').textContent=w[0];
+  $('partyText').textContent='That one lasted '+plural(days(c.start,c.end),'day')+'. '+w[1];
+  $('party').hidden=false;
+  for(let i=0;i<8;i++){const s=document.createElement('span');s.className='fall';s.textContent=['⛳','🏌️‍♀️','🎉','🌼'][i%4];s.style.left=Math.random()*95+'%';s.style.animationDelay=Math.random()*2+'s';$('party').append(s)}
+});
+$('close').onclick=()=>{$('party').hidden=true;document.querySelectorAll('.fall').forEach(e=>e.remove())};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+render();
+</script>
+</body>
+</html>
